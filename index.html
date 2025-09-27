@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xwork - The Intelligent Freelance Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Simple animation for modals and popups */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a8a29e; /* Muted purple/gray */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #78716c;
+        }
+        /* Animation for number counters */
+        .counter-value {
+            transition: all 0.5s ease-in-out;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <!-- INSTRUCTIONS VIEW (Initial View) -->
+    <div id="instructions-view" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-2xl max-w-3xl w-full p-8 space-y-6 animate-fade-in-up">
+            <div class="text-center">
+                <img src="https://image2url.com/images/1758355885464-83dc3f70-0d21-40f9-9e50-d874ffb1e28c.png" alt="Xwork Logo" class="w-20 h-20 mx-auto">
+                <h2 class="text-3xl font-bold text-gray-900 mt-2">Welcome to Xwork</h2>
+                <p class="text-lg text-gray-600 mt-2">Stop searching. Start matching.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                    <h3 class="text-xl font-semibold text-gray-800">For Clients: The Problem with 'Search'</h3>
+                    <p class="text-gray-600 mt-2">Traditional platforms give you a search bar and a thousand results, leaving you to do the hard work. You waste hours sifting through irrelevant profiles.</p>
+                    <p class="text-green-700 font-semibold mt-2">Our Solution: We offer an AI Matchmaker that reads your project goals and instantly finds the top 1% of talent perfectly suited to your specific needs, style, and budget.</p>
+                </div>
+                <div class="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                    <h3 class="text-xl font-semibold text-gray-800">For Freelancers: The Proposal Guessing Game</h3>
+                    <p class="text-gray-600 mt-2">You're tired of sending proposals into a black hole. You don't know what skills to learn next or how to stand out from the crowd.</p>
+                    <p class="text-green-700 font-semibold mt-2">Our Solution: We provide an AI Career Partner. It helps you find your ideal jobs, crafts winning proposals, and identifies the exact skills you need to learn to double your income.</p>
+                </div>
+            </div>
+            <div class="text-center text-gray-500 text-sm space-y-2 pt-2">
+                 <p>This is a prototype. To enable AI features, you will need to provide your own Google Gemini API key. It's stored locally and not shared.</p>
+                 <p class="font-semibold text-gray-600">Apologies if you find any mistakes. Gemini can make mistakes, so double-check it.</p>
+            </div>
+            <button id="start-btn" class="w-full py-3 px-4 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors text-lg">
+                Experience the Difference
+            </button>
+        </div>
+    </div>
+
+    <!-- ROLE SELECTION VIEW -->
+    <div id="role-selection-view" class="hidden min-h-screen items-center justify-center bg-gray-100">
+        <div class="text-center p-10 bg-white rounded-xl shadow-lg">
+            <h1 class="text-3xl font-bold mb-2 text-gray-800">Choose Your Role</h1>
+            <p class="text-gray-600 mb-8">Are you looking to hire or to work?</p>
+            <div class="flex space-x-6">
+                <button data-role="client" class="role-btn px-8 py-4 text-lg font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transform hover:-translate-y-1 transition-all">
+                    I'm a Client
+                </button>
+                <button data-role="freelancer" class="role-btn px-8 py-4 text-lg font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transform hover:-translate-y-1 transition-all">
+                    I'm a Freelancer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW (Initially hidden) -->
+    <div id="main-app-view" class="hidden">
+        <header class="bg-white shadow-sm sticky top-0 z-20">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center">
+                    <img src="https://image2url.com/images/1758355885464-83dc3f70-0d21-40f9-9e50-d874ffb1e28c.png" alt="Xwork Logo" class="w-12 h-12">
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="role-display" class="text-sm font-medium text-gray-600 capitalize"></span>
+                    <button id="change-role-btn" class="text-sm text-purple-600 hover:underline">Change Role</button>
+                    <button id="api-key-btn" class="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                        Set API Key
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <main class="container mx-auto p-6">
+            <div id="api-key-warning" class="hidden p-4 mb-6 text-sm text-yellow-800 bg-yellow-100 border-l-4 border-yellow-400" role="alert">
+                 <p class="font-bold">AI Features Disabled</p>
+                <p>Please <button id="api-key-warning-btn" class="font-bold underline hover:text-yellow-900">set your Google Gemini API key</button> to enable AI-powered search and assistance.</p>
+            </div>
+
+            <!-- CLIENT VIEW -->
+            <div id="client-view" class="hidden space-y-8">
+                 <h2 class="text-3xl font-bold text-gray-900">Client Dashboard</h2>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4 flex items-center space-x-2">
+                        <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <span>AI Top Search</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">1. Select Your Job Post</label>
+                            <select id="client-job-select" class="w-full p-2 border border-gray-300 rounded-md"></select>
+                        </div>
+                        <div>
+                             <label class="block text-sm font-medium text-gray-700 mb-1">2. Describe your ideal freelancer</label>
+                             <input id="search-query-input" type="text" value="A creative designer with experience in eco-friendly branding." class="w-full p-2 border border-gray-300 rounded-md" placeholder="e.g., someone great with minimalist design...">
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-col sm:flex-row items-center justify-between">
+                         <div class="mb-4 sm:mb-0">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">3. Search within the top...</label>
+                            <div id="top-percentage-btns" class="flex space-x-2">
+                                <button data-p="1" class="top-p-btn px-4 py-2 rounded-md text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300">Top 1%</button>
+                                <button data-p="3" class="top-p-btn px-4 py-2 rounded-md text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300">Top 3%</button>
+                                <button data-p="5" class="top-p-btn px-4 py-2 rounded-md text-sm font-medium bg-purple-600 text-white">Top 5%</button>
+                                <button data-p="10" class="top-p-btn px-4 py-2 rounded-md text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300">Top 10%</button>
+                            </div>
+                        </div>
+                        <button id="search-btn" class="w-full sm:w-auto px-8 py-3 font-semibold text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center">
+                            Find My Perfect Match
+                        </button>
+                    </div>
+                    <div id="client-error" class="hidden mt-4 text-sm text-red-600"></div>
+                </div>
+                <div id="search-results-container" class="space-y-4"></div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-semibold mb-4">Browse All Freelancers (<span id="freelancer-count-dynamic" class="font-bold counter-value">2254</span>)</h3>
+                    <div id="all-freelancers-container" class="space-y-4 max-h-[80vh] overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- FREELANCER VIEW -->
+            <div id="freelancer-view" class="hidden space-y-8">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-3xl font-bold text-gray-900">Freelancer Dashboard</h2>
+                    <div class="flex flex-wrap space-x-2 p-1 bg-gray-200 rounded-lg">
+                        <button id="view-my-profile-btn" class="freelancer-view-btn px-4 py-2 text-sm font-semibold rounded-md text-gray-600">My Profile</button>
+                        <button id="view-jobs-btn" class="freelancer-view-btn px-4 py-2 text-sm font-semibold rounded-md bg-white shadow">Job Board</button>
+                        <button id="view-ai-matcher-btn" class="freelancer-view-btn px-4 py-2 text-sm font-semibold rounded-md text-gray-600">AI Job Matcher</button>
+                        <button id="view-skills-btn" class="freelancer-view-btn px-4 py-2 text-sm font-semibold rounded-md text-gray-600">AI Skill Analyzer</button>
+                    </div>
+                </div>
+
+                <!-- My Profile View -->
+                <div id="my-profile-view" class="hidden bg-white p-8 rounded-lg shadow-md max-w-4xl mx-auto">
+                    <h3 class="text-2xl font-semibold mb-6">Create & Edit Your Profile</h3>
+                    <div id="profile-form-container"></div>
+                </div>
+
+                <!-- Job Board -->
+                <div id="job-board-view" class="hidden">
+                     <h3 class="text-2xl font-semibold mb-4">All Available Jobs (<span id="job-count-dynamic" class="font-bold counter-value">5478</span>)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div id="job-list-container" class="space-y-4 h-[75vh] overflow-y-auto pr-2"></div>
+                        <div id="job-details-container" class="bg-gray-100 rounded-lg flex items-center justify-center h-full">
+                            <p class="text-gray-500">Select a job to see details</p>
+                        </div>
+                    </div>
+                </div>
+                
+                 <!-- AI Job Matcher -->
+                <div id="ai-job-matcher-view" class="hidden bg-white p-8 rounded-lg shadow-md max-w-4xl mx-auto">
+                    <h3 class="text-2xl font-semibold mb-4 text-center">AI Job Matcher</h3>
+                    <p class="text-center text-gray-600 mb-6">Let our AI analyze all 1000 job posts to find the ones that perfectly match your skills and experience.</p>
+                    <div class="text-center">
+                        <button id="find-jobs-btn" class="px-8 py-3 font-semibold text-white bg-purple-600 rounded-md hover:bg-purple-700 disabled:bg-gray-400">
+                            Find My Best Jobs
+                        </button>
+                    </div>
+                    <div id="job-matcher-error" class="hidden mt-4 text-center text-sm text-red-600"></div>
+                    <div id="job-match-results" class="hidden mt-8 border-t pt-6 space-y-4"></div>
+                </div>
+
+                <!-- Skill Analyzer -->
+                <div id="skill-analyzer-view" class="hidden bg-white p-8 rounded-lg shadow-md max-w-3xl mx-auto">
+                    <h3 class="text-2xl font-semibold mb-4 text-center">AI Skill Gap Analyzer</h3>
+                    <p class="text-center text-gray-600 mb-6">Discover which skills can unlock higher-paying jobs and accelerate your career growth.</p>
+                    <div class="text-center">
+                        <button id="analyze-skills-btn" class="px-8 py-3 font-semibold text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400">
+                            Analyze My Skill Gaps
+                        </button>
+                    </div>
+                    <div id="freelancer-error" class="hidden mt-4 text-center text-sm text-red-600"></div>
+                    <div id="skill-analysis-results" class="hidden mt-8 border-t pt-6 space-y-4"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- API KEY MODAL -->
+    <div id="api-key-modal" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 items-center justify-center z-50 animate-fade-in">
+         <div class="bg-white rounded-lg p-8 w-full max-w-md animate-fade-in-up">
+            <h2 class="text-2xl font-bold mb-4">Google Gemini API Key</h2>
+            <p class="text-gray-600 mb-6">Please enter your API key to enable AI features. Your key is saved locally in your browser and not sent to our servers.</p>
+            <input id="api-key-input" type="password" class="w-full p-2 border border-gray-300 rounded-md mb-6" placeholder="Enter your API key">
+            <div class="flex justify-end space-x-4">
+                <button id="cancel-api-key-btn" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Cancel</button>
+                <button id="save-api-key-btn" class="px-4 py-2 text-white bg-purple-600 rounded-md hover:bg-purple-700">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- STATE MANAGEMENT ---
+    let appState = {
+        role: null, apiKey: '', topPercentage: 5, selectedJobId_Client: null, selectedJobId_Freelancer: null,
+        freelancers: [], jobs: [], myProfile: null
+    };
+
+    // --- DOM ELEMENTS ---
+    const views = {
+        instructions: document.getElementById('instructions-view'),
+        roleSelection: document.getElementById('role-selection-view'),
+        mainApp: document.getElementById('main-app-view'),
+        client: document.getElementById('client-view'),
+        freelancer: document.getElementById('freelancer-view'),
+        myProfile: document.getElementById('my-profile-view'),
+        jobBoard: document.getElementById('job-board-view'),
+        aiJobMatcher: document.getElementById('ai-job-matcher-view'),
+        skillAnalyzer: document.getElementById('skill-analyzer-view'),
+    };
+    const modals = { apiKey: document.getElementById('api-key-modal') };
+    const buttons = {
+        start: document.getElementById('start-btn'), role: document.querySelectorAll('.role-btn'),
+        changeRole: document.getElementById('change-role-btn'), apiKey: document.getElementById('api-key-btn'),
+        apiKeyWarning: document.getElementById('api-key-warning-btn'), saveApiKey: document.getElementById('save-api-key-btn'),
+        cancelApiKey: document.getElementById('cancel-api-key-btn'), search: document.getElementById('search-btn'),
+        topPercentage: document.querySelectorAll('.top-p-btn'),
+        freelancerView: document.querySelectorAll('.freelancer-view-btn'),
+        analyzeSkills: document.getElementById('analyze-skills-btn'), findJobs: document.getElementById('find-jobs-btn'),
+    };
+    const inputs = { apiKey: document.getElementById('api-key-input'), searchQuery: document.getElementById('search-query-input') };
+    const displays = {
+        role: document.getElementById('role-display'), apiKeyWarning: document.getElementById('api-key-warning'),
+        clientJobSelect: document.getElementById('client-job-select'), searchResults: document.getElementById('search-results-container'),
+        allFreelancers: document.getElementById('all-freelancers-container'), 
+        freelancerCountDynamic: document.getElementById('freelancer-count-dynamic'),
+        jobCountDynamic: document.getElementById('job-count-dynamic'),
+        jobList: document.getElementById('job-list-container'), jobDetails: document.getElementById('job-details-container'),
+        jobMatchResults: document.getElementById('job-match-results'),
+        skillAnalysis: document.getElementById('skill-analysis-results'), profileForm: document.getElementById('profile-form-container'),
+        clientError: document.getElementById('client-error'), freelancerError: document.getElementById('freelancer-error'),
+        jobMatcherError: document.getElementById('job-matcher-error'),
+    };
+
+    // --- FAKE DATA GENERATION (EXPANDED) ---
+    const firstNames = ["Aisha", "Ben", "Carla", "David", "Elena", "Frank", "Grace", "Henry", "Isla", "Jack", "Kara", "Leo", "Mia", "Noah", "Olivia", "Paul", "Quinn", "Ryan", "Sofia", "Tom", "Uma", "Victor", "Wendy", "Xavier", "Yara", "Zane"];
+    const lastNames = ["Khan", "Smith", "Rodriguez", "Chen", "Wilson", "Goldberg", "Lee", "Carter", "Patel", "Garcia", "Kim", "Jones", "Davis", "Miller", "Moore"];
+    const jobTitles = ["Full-Stack Developer", "Frontend Specialist", "Backend Engineer", "UI/UX Designer", "Brand Strategist", "Copywriter", "SEO Expert", "Project Manager", "Data Scientist", "Mobile App Developer", "DevOps Engineer", "Graphic Designer", "Video Editor", "Animator", "Virtual Assistant"];
+    const skills = {
+        "Full-Stack Developer": ["React", "Node.js", "Python", "Django", "PostgreSQL", "AWS", "Docker"], "Frontend Specialist": ["React", "Vue.js", "TypeScript", "Tailwind CSS", "Next.js", "Figma"], "Backend Engineer": ["Node.js", "Express", "MongoDB", "SQL", "GraphQL", "REST APIs", "Go"], "UI/UX Designer": ["Figma", "Adobe XD", "User Research", "Prototyping", "Wireframing", "Design Systems"], "Brand Strategist": ["Market Research", "Brand Identity", "Content Strategy", "Marketing Campaigns"], "Copywriter": ["Creative Writing", "Technical Writing", "Blog Posts", "Email Marketing", "Ad Copy"], "SEO Expert": ["Keyword Research", "On-Page SEO", "Link Building", "Google Analytics", "Content Marketing"], "Project Manager": ["Agile", "Scrum", "Jira", "Risk Management", "Stakeholder Communication"], "Data Scientist": ["Python", "R", "Machine Learning", "TensorFlow", "Data Visualization", "Pandas"], "Mobile App Developer": ["React Native", "Swift", "Kotlin", "Flutter", "Firebase"], "DevOps Engineer": ["Kubernetes", "Terraform", "CI/CD", "Jenkins", "Azure"], "Graphic Designer": ["Adobe Illustrator", "Photoshop", "InDesign", "Logo Design"], "Video Editor": ["Premiere Pro", "Final Cut Pro", "After Effects", "Color Grading"], "Animator": ["Blender", "Maya", "3D Modeling", "Motion Graphics"], "Virtual Assistant": ["Data Entry", "Email Management", "Scheduling", "Customer Support"]
+    };
+    const bios = ["A results-driven professional with over a decade of experience in crafting bespoke digital solutions for a diverse client base, from nimble startups to Fortune 500 companies. My passion lies in understanding complex business problems and translating them into elegant, user-centric applications that drive measurable impact.", "Creative and detail-oriented designer with a flair for minimalist aesthetics and a deep understanding of user psychology. I believe that good design is invisible, solving problems and creating intuitive experiences that feel effortless. My process is deeply rooted in user research and iterative prototyping.", "Seasoned marketing expert specializing in helping tech startups build a powerful brand presence from the ground up. From initial market research to launching multi-channel campaigns, I provide a holistic approach to brand strategy that integrates storytelling with data-driven insights to foster authentic community engagement.", "A dedicated data scientist with a strong background in statistical modeling and machine learning. I enjoy digging into large datasets to uncover hidden patterns and insights that can inform business strategy, optimize operations, and create new revenue streams. I am proficient in Python, R, and big data technologies."];
+    const portfolioProjects = [{ title: "E-commerce Platform Revamp", description: "Led the end-to-end redesign of a major online retailer's platform, resulting in a 30% increase in conversions and a 50% improvement in page load times." }, { title: "SaaS Dashboard UI/UX", description: "Designed a complex data visualization dashboard for a B2B SaaS product. The project involved extensive user research with industry professionals to create an intuitive interface." }, { title: "Brand Identity for a Sustainable Startup", description: "Developed a complete brand identity for an eco-friendly consumer product, including logo, packaging, and digital assets, which was featured in several design blogs." }, { title: "AI-Powered Chatbot for Customer Service", description: "Built a natural language processing (NLP) chatbot that automated over 60% of inbound customer service queries, improving response times by 90%." }];
+    const reviews = [{ client: "Innovate Inc.", rating: 5, text: "Truly a top-tier professional. They delivered ahead of schedule and the quality of their work exceeded all our expectations." }, { client: "GreenLeaf Organics", rating: 4.8, text: "An absolute pleasure to work with. They have a unique ability to grasp a brand's vision and translate it into a stunning visual identity." }, { client: "DataDriven Co.", rating: 4.9, text: "Their analytical skills are second to none. The insights they provided have been instrumental in shaping our product roadmap." }, { client: "Global Solutions Ltd.", rating: 5, text: "Exceeded every milestone. Their project management skills kept everything on track, even with shifting requirements." }];
+    const locations = ["New York, USA", "London, UK", "Berlin, Germany", "Tokyo, Japan", "Sydney, Australia", "Toronto, Canada", "Singapore", "Bangalore, India"];
+    const languages = [["English", "Spanish"], ["English", "German"], ["English", "Japanese"], ["English"], ["English", "French"]];
+    const educations = ["B.Sc. Computer Science, MIT", "MFA Graphic Design, RISD", "PhD in Statistics, Stanford University", "Self-taught with 10+ years experience", "Certified AWS Solutions Architect"];
+
+    const generateFreelancers = count => Array.from({ length: count }, (_, i) => {
+        const title = jobTitles[i % jobTitles.length];
+        return { id: `freelancer_${i + 1}`, name: `${firstNames[i % firstNames.length]} ${lastNames[i % lastNames.length]}`, title, hourlyRate: 40 + Math.floor(Math.random() * 160), rating: parseFloat((4.2 + Math.random() * 0.8).toFixed(1)), experienceLevel: i % 3 === 0 ? "Expert" : (i % 2 === 0 ? "Intermediate" : "Entry"), skills: [...new Set([...skills[title].slice(0, 4), ...skills[jobTitles[Math.floor(Math.random() * jobTitles.length)]].slice(0, 2)])], bio: bios[i % bios.length], portfolio: [portfolioProjects[i % portfolioProjects.length], portfolioProjects[(i + 1) % portfolioProjects.length]], reviews: [reviews[i % reviews.length], reviews[(i + 1) % reviews.length]], projectsCompleted: 5 + Math.floor(Math.random() * 150), location: locations[i % locations.length], languages: languages[i % languages.length], education: educations[i % educations.length] };
+    });
+
+    const jobPrefixes = ["Urgent: Need", "Seeking Expert", "Project:", "Hiring:", "Looking for a", "Freelance", "Remote"];
+    const jobDescriptions = ["We are a fast-growing startup in the sustainable fashion space looking for a talented individual to lead our digital presence. This project involves building a full-stack e-commerce platform from the ground up using Next.js, GraphQL, and deploying to Vercel.", "Our enterprise company is launching a new B2B SaaS application for the logistics industry and we need a stunning, intuitive UI/UX design. The project requires a designer who can conduct in-depth user research with stakeholders, create wireframes and high-fidelity prototypes in Figma, and establish a comprehensive design system.", "We need compelling brand narrative and long-form blog content for our new fintech product aimed at Gen Z investors. We are looking for a writer who understands the culture and can translate complex financial topics into engaging, relatable content.", "We're looking for an experienced mobile developer to build a cross-platform application for iOS and Android using Flutter. The app is a health and wellness platform with features like activity tracking, meal planning, and community challenges. Experience with Firebase and Google Fit/Apple HealthKit integration is a must."];
+    const generateJobs = count => Array.from({ length: count }, (_, i) => {
+        const requiredTitle = jobTitles[i % jobTitles.length];
+        return { id: `job_${i + 1}`, title: `${jobPrefixes[i % jobPrefixes.length]} ${requiredTitle}`, description: jobDescriptions[i % jobDescriptions.length] + ` We have a detailed brief and are ready to start immediately. We value clear communication and a collaborative spirit. The project has a timeline of 3-6 months and a competitive budget.`, budget: 1000 + Math.floor(Math.random() * 19000), requiredSkills: skills[requiredTitle], experienceLevel: i % 3 === 0 ? "Expert" : "Intermediate" };
+    });
+
+    // --- UI UPDATE FUNCTIONS ---
+    function updateView() {
+        Object.values(views).forEach(v => v.classList.add('hidden'));
+        modals.apiKey.classList.add('hidden');
+        if (!appState.role) {
+            views.instructions.classList.remove('hidden');
+        } else if (appState.role === 'start') {
+            views.roleSelection.classList.remove('hidden');
+            views.roleSelection.classList.add('flex');
+        } else {
+            views.mainApp.classList.remove('hidden');
+            displays.role.textContent = `Role: ${appState.role}`;
+            if (appState.role === 'client') {
+                views.client.classList.remove('hidden');
+                renderClientJobSelect();
+                renderAllFreelancers();
+            } else {
+                views.freelancer.classList.remove('hidden');
+                handleFreelancerNav('view-jobs-btn');
+            }
+        }
+        updateApiKeyUI();
+    }
+
+    function updateApiKeyUI() {
+        if (appState.apiKey) {
+            displays.apiKeyWarning.classList.add('hidden');
+            buttons.apiKey.textContent = 'Update API Key';
+        } else {
+            displays.apiKeyWarning.classList.remove('hidden');
+            buttons.apiKey.textContent = 'Set API Key';
+        }
+    }
+    
+    function handleFreelancerNav(activeBtnId) {
+        Object.values(views).forEach(v => {
+            if (v.id.includes('-view') && (v.id.startsWith('my-') || v.id.startsWith('job-') || v.id.startsWith('ai-') || v.id.startsWith('skill-'))) {
+                v.classList.add('hidden');
+            }
+        });
+        buttons.freelancerView.forEach(btn => {
+            btn.classList.remove('bg-white', 'shadow');
+            btn.classList.add('text-gray-600');
+        });
+
+        const activeBtn = document.getElementById(activeBtnId);
+        activeBtn.classList.add('bg-white', 'shadow');
+        activeBtn.classList.remove('text-gray-600');
+        
+        const viewMap = {
+            'view-my-profile-btn': views.myProfile,
+            'view-jobs-btn': views.jobBoard,
+            'view-ai-matcher-btn': views.aiJobMatcher,
+            'view-skills-btn': views.skillAnalyzer
+        };
+        viewMap[activeBtnId].classList.remove('hidden');
+
+        if(activeBtnId === 'view-my-profile-btn') renderProfileEditor();
+        if (activeBtnId === 'view-jobs-btn') renderJobList();
+    }
+
+
+    // --- RENDERING FUNCTIONS ---
+    function renderClientJobSelect() {
+        const clientJobs = appState.jobs.slice(0, 50); // Increased to 50
+        displays.clientJobSelect.innerHTML = clientJobs.map(job => `<option value="${job.id}">${job.title}</option>`).join('');
+        if (!appState.selectedJobId_Client) appState.selectedJobId_Client = clientJobs[0]?.id;
+    }
+    
+    function freelancerCardHTML(freelancer, matchReason = null) {
+        const matchReasonHTML = matchReason ? `<div class="mt-4 p-3 bg-green-50 border-l-4 border-green-400 rounded-r-lg"><p class="text-sm text-green-800"><strong class="font-semibold">AI Match Reason:</strong> ${matchReason}</p></div>` : '';
+        return `
+            <div class="bg-white rounded-lg shadow-md overflow-hidden transition-shadow hover:shadow-xl">
+                <div class="p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 text-2xl font-bold flex-shrink-0">${freelancer.name.charAt(0)}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start">
+                                <div class="min-w-0">
+                                    <h3 class="text-xl font-bold text-gray-900 truncate">${freelancer.name}</h3>
+                                    <p class="text-purple-600 font-semibold">${freelancer.title}</p>
+                                    <p class="text-sm text-gray-500">${freelancer.location}</p>
+                                </div>
+                                <div class="text-right flex-shrink-0 ml-4">
+                                    <p class="text-2xl font-bold text-green-600">$${freelancer.hourlyRate}/hr</p>
+                                    <div class="flex items-center justify-end mt-1">
+                                        <span class="text-yellow-500">★</span>
+                                        <span class="ml-1 font-bold text-gray-700">${freelancer.rating}</span>
+                                        <span class="ml-2 text-gray-500 text-sm">(${freelancer.projectsCompleted} jobs)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ${matchReasonHTML}
+                            <div class="mt-4">
+                                <h4 class="font-semibold text-gray-700">Top Skills</h4>
+                                <div class="flex flex-wrap gap-2 mt-2">${freelancer.skills.map(skill => `<span class="px-3 py-1 text-xs font-medium text-purple-800 bg-purple-100 rounded-full">${skill}</span>`).join('')}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function renderSearchResults(results) {
+        if (!results || results.length === 0) {
+            displays.searchResults.innerHTML = `<p class="text-center text-gray-500">No matching freelancers found.</p>`;
+            return;
+        }
+        displays.searchResults.innerHTML = results.map(freelancer => freelancerCardHTML(freelancer, freelancer.matchReason)).join('');
+    }
+
+    function renderAllFreelancers() {
+        displays.allFreelancers.innerHTML = appState.freelancers.map(f => freelancerCardHTML(f)).join('');
+    }
+    
+    function renderJobList() {
+        displays.jobList.innerHTML = appState.jobs.map(job => `
+            <div data-job-id="${job.id}" class="job-item p-4 bg-white rounded-lg shadow-sm cursor-pointer border-2 ${appState.selectedJobId_Freelancer === job.id ? 'border-purple-500' : 'border-transparent hover:border-gray-300'}">
+                <h3 class="font-bold text-gray-800 pointer-events-none">${job.title}</h3>
+                <p class="text-sm text-gray-500 pointer-events-none">Budget: <span class="font-medium text-green-600">$${job.budget}</span> | Experience: ${job.experienceLevel}</p>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.job-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                appState.selectedJobId_Freelancer = e.currentTarget.dataset.jobId;
+                renderJobList();
+                renderJobDetails();
+            });
+        });
+    }
+
+    function renderJobDetails(job = null, matchReason = null) {
+        const jobToRender = job || appState.jobs.find(j => j.id === appState.selectedJobId_Freelancer);
+        if (!jobToRender) {
+             displays.jobDetails.innerHTML = `<div class="bg-gray-100 rounded-lg flex items-center justify-center h-full"><p class="text-gray-500">Select a job to see details</p></div>`;
+             return;
+        }
+        const matchReasonHTML = matchReason ? `<div class="mb-4 p-3 bg-green-50 border-l-4 border-green-400 rounded-r-lg"><p class="text-sm text-green-800"><strong class="font-semibold">AI Match Reason:</strong> ${matchReason}</p></div>` : '';
+        const tipsButtonHTML = !job ? `<button id="get-tips-btn" class="w-full px-4 py-2 font-semibold text-white bg-purple-600 rounded-md hover:bg-purple-700 disabled:bg-gray-400">Get Proposal Tips</button><div id="proposal-tips-container" class="mt-2"></div>` : '';
+
+        const container = job ? null : displays.jobDetails;
+        const html = `
+            <div class="bg-white p-6 rounded-lg shadow-md h-full">
+                ${matchReasonHTML}
+                <h3 class="text-2xl font-bold mb-2">${jobToRender.title}</h3>
+                <p class="text-gray-600 mb-4 h-40 overflow-y-auto">${jobToRender.description}</p>
+                <h4 class="font-semibold mb-2">Required Skills:</h4>
+                <div class="flex flex-wrap gap-2 mb-6">${jobToRender.requiredSkills.map(s => `<span class="px-2 py-1 bg-gray-200 text-gray-700 text-xs rounded">${s}</span>`).join('')}</div>
+                <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                    <h4 class="font-bold text-purple-800 mb-2">AI Proposal Assistant</h4>
+                    ${tipsButtonHTML}
+                </div>
+            </div>
+        `;
+        if (container) {
+            container.innerHTML = html;
+            if(!job) document.getElementById('get-tips-btn').addEventListener('click', handleGetProposalTips);
+        }
+        return html;
+    }
+    
+    function renderProfileEditor() {
+        const profile = appState.myProfile;
+        displays.profileForm.innerHTML = `
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input id="profile-name" type="text" value="${profile.name}" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Job Title</label>
+                        <input id="profile-title" type="text" value="${profile.title}" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Your Bio</label>
+                    <textarea id="profile-bio" rows="4" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">${profile.bio}</textarea>
+                </div>
+                 <div>
+                    <label class="block text-sm font-medium text-gray-700">Your Skills (comma separated)</label>
+                    <input id="profile-skills" type="text" value="${profile.skills.join(', ')}" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                </div>
+                <div class="flex justify-end pt-4">
+                     <button id="save-profile-btn" class="px-6 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">Save Changes</button>
+                </div>
+                <div id="save-confirm" class="hidden text-green-600 text-center font-semibold">Profile Saved!</div>
+            </div>
+        `;
+        document.getElementById('save-profile-btn').addEventListener('click', () => {
+            appState.myProfile.name = document.getElementById('profile-name').value;
+            appState.myProfile.title = document.getElementById('profile-title').value;
+            appState.myProfile.bio = document.getElementById('profile-bio').value;
+            appState.myProfile.skills = document.getElementById('profile-skills').value.split(',').map(s => s.trim());
+            const confirmMsg = document.getElementById('save-confirm');
+            confirmMsg.classList.remove('hidden');
+            setTimeout(() => confirmMsg.classList.add('hidden'), 2000);
+        });
+    }
+
+    // --- API & LOGIC HANDLERS ---
+    async function callGeminiAPI(prompt, errorDisplayElement) {
+        errorDisplayElement.textContent = '';
+        errorDisplayElement.classList.add('hidden');
+
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${appState.apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+            const result = await response.json();
+            const textResponse = result.candidates[0].content.parts[0].text;
+            const jsonString = textResponse.replace(/```json|```/g, '').trim();
+            return JSON.parse(jsonString);
+        } catch (e) {
+            console.error(e);
+            errorDisplayElement.textContent = `Failed to get AI results. Check your API key and the console.`;
+            errorDisplayElement.classList.remove('hidden');
+            return null;
+        }
+    }
+
+    const handleSearch = async () => {
+        if (!appState.apiKey) {
+            displays.clientError.textContent = "API Key is not set. Please set it to use AI Search.";
+            displays.clientError.classList.remove('hidden');
+            return;
+        }
+        const selectedJob = appState.jobs.find(j => j.id === appState.selectedJobId_Client);
+        if (!selectedJob) {
+             displays.clientError.textContent = "Please select a job to search for freelancers.";
+             displays.clientError.classList.remove('hidden');
+            return;
+        }
+
+        buttons.search.disabled = true;
+        buttons.search.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Analyzing...`;
+        displays.searchResults.innerHTML = `<p class="text-center text-gray-600">AI is analyzing profiles...</p>`;
+
+        const topN = Math.ceil(appState.freelancers.length * (appState.topPercentage / 100));
+        const sortedFreelancers = [...appState.freelancers].sort((a, b) => b.rating - a.rating || b.projectsCompleted - a.projectsCompleted).slice(0, topN);
+
+        const prompt = `You are an expert AI recruiting agent. Find the best freelancers for a job.
+            **Job Post:** Title: ${selectedJob.title}, Description: ${selectedJob.description}, Skills: ${selectedJob.requiredSkills.join(", ")}
+            **Client's Query:** "${inputs.searchQuery.value}"
+            **Candidate Pool (Top ${appState.topPercentage}%):** ${JSON.stringify(sortedFreelancers.map(({ id, name, title, rating, skills, bio, portfolio, reviews }) => ({ id, name, title, rating, skills, bio, portfolio, reviews })), null, 2)}
+            **Task:** Return a JSON array of the top 3-5 matches. For each, provide a 'match_reason' explaining WHY they are a great fit.
+            **Output Format (JSON Array ONLY):** [{"freelancer_id": "...", "match_reason": "..."}]`;
+        
+        const matchedData = await callGeminiAPI(prompt, displays.clientError);
+        
+        if (matchedData) {
+            const finalResults = matchedData.map(match => {
+                const freelancer = appState.freelancers.find(f => f.id === match.freelancer_id);
+                return { ...freelancer, matchReason: match.match_reason };
+            }).filter(Boolean);
+            renderSearchResults(finalResults);
+        }
+
+        buttons.search.disabled = false;
+        buttons.search.innerHTML = 'Find My Perfect Match';
+    };
+     const handleGetProposalTips = async () => {
+        if (!appState.apiKey) {
+            document.getElementById('proposal-tips-container').innerHTML = `<p class="text-sm text-red-600">API Key is not set.</p>`;
+            return;
+        }
+        const tipsBtn = document.getElementById('get-tips-btn');
+        tipsBtn.disabled = true;
+        tipsBtn.textContent = 'Generating Tips...';
+        
+        const job = appState.jobs.find(j => j.id === appState.selectedJobId_Freelancer);
+        const myProfile = appState.myProfile;
+
+        const prompt = `You are an AI Career Coach. Help a freelancer write a winning proposal.
+            **Freelancer's Profile:** Title: ${myProfile.title}, Skills: ${myProfile.skills.join(", ")}
+            **Job Post:** Title: ${job.title}, Description: ${job.description}
+            **Task:** Provide proposal advice. Output must be a JSON object with keys: "keywords_to_include" (array), "portfolio_to_highlight" (string), "tone_and_approach" (string), "suggested_bid" (string).
+            **Output Format (JSON Object ONLY):** {"keywords_to_include": [], "portfolio_to_highlight": "", "tone_and_approach": "", "suggested_bid": ""}`;
+
+        const tipsContainer = document.getElementById('proposal-tips-container');
+        const tips = await callGeminiAPI(prompt, tipsContainer);
+
+        if(tips) {
+            tipsContainer.innerHTML = `
+                <div class="mt-4 space-y-3 text-sm text-gray-800">
+                     <p><strong>Keywords to Include:</strong> ${tips.keywords_to_include.join(', ')}</p>
+                     <p><strong>Highlight Portfolio:</strong> ${tips.portfolio_to_highlight}</p>
+                     <p><strong>Tone & Approach:</strong> ${tips.tone_and_approach}</p>
+                     <p><strong>Suggested Bid:</strong> ${tips.suggested_bid}</p>
+                 </div>
+            `;
+        }
+        tipsBtn.disabled = false;
+        tipsBtn.textContent = 'Get Proposal Tips';
+    };
+
+    const handleAnalyzeSkills = async () => {
+        if (!appState.apiKey) {
+            displays.freelancerError.textContent = "API Key is not set.";
+            displays.freelancerError.classList.remove('hidden');
+            return;
+        }
+        buttons.analyzeSkills.disabled = true;
+        buttons.analyzeSkills.textContent = 'Analyzing Market...';
+        displays.skillAnalysis.classList.add('hidden');
+        
+        const myProfile = appState.myProfile;
+        const prompt = `You are an AI Career Strategist. Identify skill gaps for a freelancer.
+            **Freelancer's Profile:** Title: ${myProfile.title}, Skills: ${myProfile.skills.join(", ")}
+            **Job Market Data:** ${JSON.stringify(appState.jobs.map(({ title, requiredSkills, budget }) => ({ title, requiredSkills, budget })), null, 2)}
+            **Task:** Find the most valuable missing skills. Return a JSON object with keys: "top_in_demand_skill", "reason", "emerging_skills" (array), "learning_path_suggestion".
+            **Output Format (JSON Object ONLY):** {"top_in_demand_skill": "...", "reason": "...", "emerging_skills": [], "learning_path_suggestion": "..."}`;
+        
+        const analysis = await callGeminiAPI(prompt, displays.freelancerError);
+
+        if(analysis) {
+            displays.skillAnalysis.innerHTML = `
+                <div class="p-4 bg-yellow-50 rounded-lg">
+                    <h4 class="text-lg font-bold text-yellow-800">Top Recommended Skill</h4>
+                    <p class="text-2xl font-semibold text-gray-900 mt-1">${analysis.top_in_demand_skill}</p>
+                    <p class="text-yellow-700 mt-1">${analysis.reason}</p>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <h4 class="text-lg font-bold text-blue-800">Other Emerging Skills</h4>
+                    <div class="flex flex-wrap gap-2 mt-2">${analysis.emerging_skills.map(s => `<span class="px-3 py-1 text-xs font-medium text-blue-800 bg-blue-100 rounded-full">${s}</span>`).join('')}</div>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg">
+                    <h4 class="text-lg font-bold text-green-800">Suggested Next Step</h4>
+                    <p class="text-green-700 mt-1">${analysis.learning_path_suggestion}</p>
+                </div>
+            `;
+            displays.skillAnalysis.classList.remove('hidden');
+        }
+        buttons.analyzeSkills.disabled = false;
+        buttons.analyzeSkills.textContent = 'Analyze My Skill Gaps';
+    };
+
+    const handleFindBestJobs = async () => {
+        if (!appState.apiKey) {
+            displays.jobMatcherError.textContent = "API Key is not set.";
+            displays.jobMatcherError.classList.remove('hidden');
+            return;
+        }
+        buttons.findJobs.disabled = true;
+        buttons.findJobs.textContent = 'Finding Jobs...';
+        displays.jobMatchResults.classList.add('hidden');
+        
+        const myProfile = appState.myProfile;
+        const prompt = `You are an AI Job Matching agent. Find the best jobs for a freelancer.
+            **Freelancer's Profile:** Title: ${myProfile.title}, Skills: ${myProfile.skills.join(", ")}, Bio: ${myProfile.bio}
+            **Job Market (All available jobs):** ${JSON.stringify(appState.jobs.map(({ id, title, description, requiredSkills, budget }) => ({ id, title, description, requiredSkills, budget })), null, 2)}
+            **Task:** Return a JSON array of the top 5 best-matched jobs. For each job, provide a 'match_reason' explaining WHY it is a great fit for the freelancer.
+            **Output Format (JSON Array ONLY):** [{"job_id": "...", "match_reason": "..."}]`;
+        
+        const matchedData = await callGeminiAPI(prompt, displays.jobMatcherError);
+        
+        if (matchedData) {
+            displays.jobMatchResults.innerHTML = matchedData.map(match => {
+                const job = appState.jobs.find(j => j.id === match.job_id);
+                return job ? renderJobDetails(job, match.match_reason) : '';
+            }).join('');
+            displays.jobMatchResults.classList.remove('hidden');
+        }
+        buttons.findJobs.disabled = false;
+        buttons.findJobs.textContent = 'Find My Best Jobs';
+    };
+    
+    // --- DYNAMIC COUNTERS ---
+    function startCounters() {
+        let freelancerCount = 2254;
+        let jobCount = 5478;
+
+        setInterval(() => {
+            freelancerCount += Math.floor(Math.random() * 5) + 3; // 3 to 7
+            displays.freelancerCountDynamic.style.transform = 'translateY(-5px)';
+            displays.freelancerCountDynamic.style.opacity = '0';
+            setTimeout(() => {
+                displays.freelancerCountDynamic.textContent = freelancerCount.toLocaleString();
+                displays.freelancerCountDynamic.style.transform = 'translateY(0)';
+                displays.freelancerCountDynamic.style.opacity = '1';
+            }, 250);
+        }, 2000);
+
+        setInterval(() => {
+            jobCount += Math.floor(Math.random() * 14) + 7; // 7 to 20
+             displays.jobCountDynamic.style.transform = 'translateY(-5px)';
+            displays.jobCountDynamic.style.opacity = '0';
+            setTimeout(() => {
+                displays.jobCountDynamic.textContent = jobCount.toLocaleString();
+                displays.jobCountDynamic.style.transform = 'translateY(0)';
+                displays.jobCountDynamic.style.opacity = '1';
+            }, 250);
+        }, 1500);
+    }
+
+    // --- EVENT LISTENERS ---
+    buttons.start.addEventListener('click', () => {
+        views.instructions.classList.add('hidden');
+        appState.role = 'start';
+        updateView();
+    });
+
+    buttons.role.forEach(btn => btn.addEventListener('click', (e) => {
+        appState.role = e.target.dataset.role;
+        updateView();
+    }));
+
+    buttons.changeRole.addEventListener('click', () => {
+        appState.role = 'start';
+        updateView();
+    });
+
+    buttons.apiKey.addEventListener('click', () => modals.apiKey.classList.remove('hidden'));
+    buttons.apiKeyWarning.addEventListener('click', () => modals.apiKey.classList.remove('hidden'));
+    buttons.cancelApiKey.addEventListener('click', () => modals.apiKey.classList.add('hidden'));
+
+    buttons.saveApiKey.addEventListener('click', () => {
+        appState.apiKey = inputs.apiKey.value;
+        localStorage.setItem('geminiApiKey', appState.apiKey);
+        modals.apiKey.classList.add('hidden');
+        updateApiKeyUI();
+    });
+
+    buttons.topPercentage.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            appState.topPercentage = parseInt(e.target.dataset.p);
+            buttons.topPercentage.forEach(b => {
+                b.classList.remove('bg-purple-600', 'text-white');
+                b.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            });
+            e.target.classList.add('bg-purple-600', 'text-white');
+            e.target.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+        });
+    });
+    
+    buttons.search.addEventListener('click', handleSearch);
+    displays.clientJobSelect.addEventListener('change', (e) => appState.selectedJobId_Client = e.target.value);
+    buttons.freelancerView.forEach(btn => btn.addEventListener('click', (e) => handleFreelancerNav(e.currentTarget.id)));
+    buttons.findJobs.addEventListener('click', handleFindBestJobs);
+
+    // --- INITIALIZATION ---
+    function init() {
+        appState.freelancers = generateFreelancers(1000);
+        appState.jobs = generateJobs(1000);
+        appState.myProfile = JSON.parse(JSON.stringify(appState.freelancers[10])); // Deep copy
+        appState.apiKey = localStorage.getItem('geminiApiKey') || '';
+        updateView();
+        startCounters();
+    }
+
+    init();
+});
+</script>
+
+</body>
+</html>
+
